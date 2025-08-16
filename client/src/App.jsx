@@ -11,7 +11,7 @@ function App() {
     // console.log("auther",authUser);
   return (
     <>
-    <div className="bg-[url('./src/assets/bgImage.svg')] bg-contain fixed top-0 left-0 w-full">
+    <div className="bg-[url('/bgImage.svg')] bg-contain fixed top-0 left-0 w-full">
       <Toaster/>
       <Routes>
         <Route path='/' element={authUser ? <HomePage/>: <Navigate to="/login"/>} />
