@@ -108,3 +108,15 @@ export const sendMsg = async (req, res) => {
     res.json({ success: false, message: error.message });
   }
 };
+
+export const deleteMsg = async (req, res) => {
+  try {
+    const { id } = req.params;
+    await Message.findByIdAndDelete(id);
+    res.json({ success: true, message: "Message deleted successfully" });
+  } catch (error) {
+    console.error(error.message);
+    res.json({ success: false, message: error.message });
+  }
+};
+

@@ -6,13 +6,13 @@ import { AuthContext } from "../../context/authContext";
 import toast from "react-hot-toast";
 
 const ChatContainer = () => {
-  const { message, selectedUser, setSelectedUser, sendMsg, getMsg } =
+  const { message, selectedUser, setSelectedUser, sendMsg, getMsg,deleteMsg } =
     useContext(ChatContext);
   const { authUser, onlineUser } = useContext(AuthContext);
 
   const scrollEnd = useRef(null);
   const [input, setInput] = useState("");
-
+  const [menuVisible,setMenuVisible] = useState(false);
   // --- fetch messages whenever user changes
   useEffect(() => {
     if (selectedUser?._id) {
@@ -104,13 +104,32 @@ const ChatContainer = () => {
                   />
                 ) : (
                   <p
-                    className={`p-2 max-w-[200px] md:text-sm font-light rounded-lg mb-8 break-all bg-violet-500/30 text-white ${
+                    className={`p-2 max-w-[200px] md:text-sm font-light rounded-lg mb-8 break-all bg-violet-500/30 text-white hover:opacity-55 ${
                       msg.senderId === authUser._id
                         ? "rounded-br-none"
                         : "rounded-bl-none"
                     } `}
+                    onClick={()=>setMenuVisible(true)}
                   >
-                    {msg.text}
+                    <p>
+
+                       {msg.text}
+                       <br/>
+                       {msg.senderId === authUser._id && (
+    <button
+      onClick={() => {
+        if (window.confirm("Are you sure you want to delete this message?")) {
+          deleteMsg(msg._id);
+        }
+      }}
+      className="ml-auto text-red-500 hover:text-red-700"
+    >
+      delete
+    </button>
+  )}
+                    </p>
+                    
+                  
                   </p>
                 )}
                 <div className="text-center text-xs">

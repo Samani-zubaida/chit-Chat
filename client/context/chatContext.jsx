@@ -55,6 +55,31 @@ export const ChatProvider = ({ children }) => {
     }
   };
 
+  export const deleteMsg = async (req, res) => {
+  try {
+    const { id } = req.params;          // msg id
+    const userId = req.user._id;        // comes from protectRoute middleware
+
+    // find the message first
+    const msg = await Message.findById(id);
+    if (!msg) {
+      return res.status(404).json({ success: false, message: "Message not found" });
+    }
+
+    // check if current user is the sender
+    if (msg.sender.toString() !== userId.toString()) {
+      return res.status(403).json({ success: false, message: "Not authorized to delete this message" });
+    }
+
+    await msg.deleteOne();
+    res.json({ success: true, message: "Message deleted successfully" });
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+
   const subscribeToMessage = async () => {
     if (!socket) return;
 
@@ -90,6 +115,7 @@ export const ChatProvider = ({ children }) => {
     getUsers,
     getMsg,
     sendMsg,
+    deleteMsg,
     setSelectedUser,
     unseenMsgs,
     setUnseenMsgs
