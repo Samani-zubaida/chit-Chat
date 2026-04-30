@@ -25,7 +25,13 @@ export const AuthProvider = ({ children }) => {
       toast.error(error.msg);
     }
   };
+useEffect(() => {
 
+  if(authUser){
+    connectSocket(authUser);
+  }
+
+}, [authUser]);
 
  const profileUpdate = async (body) => {
   try {
@@ -46,31 +52,58 @@ export const AuthProvider = ({ children }) => {
 };
 
 const login = async (state, credential) => {
+
   try {
-    const { data } = await axios.post(`/api/auth/${state}`, credential);
 
-    // console.log("data = ", data);
+    const { data } = await axios.post(
+      `/api/auth/${state}`,
+      credential
+    );
+
     if (data.success) {
+
+      // ✅ Save user in state
       setAuthUser(data.userData);
-      // console.log("should be = ",data.userData);
 
-    //   console.log("User = ,", data.userData);
-      // Call connectSocket after setting authUser
+      // ✅ Connect socket
       connectSocket(data.userData);
-      // console.log(data.userData);
 
+      // ✅ Save token in axios
       axios.defaults.headers.common["token"] = data.token;
+
+      // ✅ Save token in state
       setToken(data.token);
+
+      // ✅ Save token in localStorage
       localStorage.setItem("token", data.token);
 
-       toast.success(`${data.userData.Name} Logged in Successfully`);
+      // ✅ Save user data in localStorage
+      localStorage.setItem(
+        "user",
+        JSON.stringify(data.userData)
+      );
+
+      // ✅ Success toast
+      toast.success(
+        `${data.userData.Name} Logged in Successfully`
+      );
+
     } else {
-      
+
       toast.error(data.message);
+
     }
+
   } catch (error) {
-    console.log("Login Err:", error.response?.data || error.message);
-    toast.error(error.response?.data?.message || error.message);
+
+    console.log(
+      "Login Err:",
+      error.response?.data || error.message
+    );
+
+    toast.error(
+      error.response?.data?.message || error.message
+    );
   }
 };
 
@@ -90,16 +123,34 @@ const logout = async () => {
 };
 
 const connectSocket = (userData) => {
-  if(!userData || socket?.connect)return;
-  const newScoket = io(backendUrl,{
-    query : {
-      userId : userData._id,
-    }
+
+  // ✅ Prevent duplicate connections
+  if (!userData || socket?.connected) return;
+
+  const newSocket = io(backendUrl, {
+    query: {
+      userId: userData._id,
+    },
   });
-  newScoket.on("getOnlineUser",(userIds)=>{
+
+  // ✅ Save socket
+  setSocket(newSocket);
+
+  // ✅ Listen online users
+  newSocket.on("getOnlineUser", (userIds) => {
     setOnlineUser(userIds);
-  })
-}
+  });
+
+  // ✅ Debug
+  newSocket.on("connect", () => {
+    console.log("Socket Connected");
+  });
+
+  // ✅ Cleanup on disconnect
+  newSocket.on("disconnect", () => {
+    console.log("Socket Disconnected");
+  });
+};
 useEffect(() => {
   // Only run the check if a token exists and we are not already authenticated
   if (token && !authUser) {
@@ -116,11 +167,15 @@ const value = {
   onlineUser,
   socket,
   login,
+  setAuthUser,
   logout,
+  setToken,
+  connectSocket,
   profileUpdate,
 };
 
-return ( <>
-<AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-
-</> )}
+return (
+  <AuthContext.Provider value={value}>
+    {children}
+  </AuthContext.Provider>
+)};
