@@ -35,6 +35,10 @@ io.on("connection",(socket)=> {
 app.use(express.json({limit:"4mb"}));
 app.use(cors());
 
+app.get("/", (req, res) => {
+  res.send("Backend server is running 🚀");
+});
+
 app.use("/api/status",(req,res)=> res.send("Server is live"));
 app.use("/api/auth",userRouter);
 app.use("/api/message",msgRouter)
